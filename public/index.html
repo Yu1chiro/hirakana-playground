@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akselerasi Hiragana & Katakana</title>
+    <link rel="shortcut icon" href="https://4ubcfp4z2z.ucarecd.net/be6dfcf5-d957-4a54-8aa8-7f257c5f7643/Gemini_Generated_Image_3vypma3vypma3vyp.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-8px);
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        @keyframes bounce-in {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            70% { transform: scale(0.9); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .bounce-in {
+            animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold">Hirakana Playground</h1>
+                    <p class="text-blue-100 mt-2">にほんごをべんきょうしましょう！</p>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-blue-200 transition-colors font-semibold">Beranda</a>
+                    <a href="/statistik" class="hover:text-blue-200 transition-colors font-semibold">Statistik</a>
+                    <a href="/practice" class="hover:text-blue-200 transition-colors font-semibold">Practice</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="md:hidden bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex space-x-6 justify-center">
+                <a href="/" class="text-blue-600 font-semibold">Beranda</a>
+                <a href="/statistik" class="text-gray-600 hover:text-blue-600 transition-colors">Statistik</a>
+                <a href="/practice" class="text-gray-600 hover:text-blue-600 transition-colors">Practice</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Loading State -->
+        <div id="loading" class="text-center">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <p class="mt-2 text-gray-600">Memuat data pembelajaran...</p>
+        </div>
+
+        <!-- Progress Overview -->
+        <div id="progress-overview" class="mb-8 hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">📊 Statistik</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="completed-weeks">0</div>
+                        <div class="text-gray-600">Minggu Selesai</div>
+                    </div>
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="total-correct">0</div>
+                        <div class="text-gray-600">Jawaban Benar</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600" id="avg-score">0%</div>
+                        <div class="text-gray-600">Rata-rata Skor</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Week Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="weeks-container">
+            <!-- Cards akan diisi oleh JavaScript -->
+        </div>
+    </main>
+  <!-- Modal -->
+    <div id="welcomeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6">
+                <!-- Gambar -->
+                <div class="flex justify-center mb-4">
+                    <img src="https://4ubcfp4z2z.ucarecd.net/be6dfcf5-d957-4a54-8aa8-7f257c5f7643/Gemini_Generated_Image_3vypma3vypma3vyp.png" 
+                         alt="Welcome Image" 
+                         class="w-24 h-24 rounded-full">
+                </div>
+                
+                <!-- Title -->
+                <h2 class="text-2xl font-bold text-center text-gray-800 mb-4">
+                    Welcome User!
+                </h2>
+                
+                <!-- Description -->
+                <p class="text-gray-600 text-center mb-2 leading-relaxed">
+                    Yuk ikuti pelajaran yang sudah dibagi per minggu agar pembelajaran terasa ringan dan konsisten.
+                    Setiap latihan akan membantu menguatkan ingatanmu dan mempersiapkanmu untuk langkah berikutnya
+                    <br>
+                    "Nihongo o Ganbatte Kudasai!"
+                </p>
+                <p class="text-gray-700 text-sm mb-5 text-center">&copy; Yuii - 2025</p>
+                <!-- Button -->
+                <div class="flex justify-center">
+                    <button onclick="closeModal()" 
+                            class="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg transition duration-300 transform hover:scale-105">
+                        Mulai Belajar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variabel untuk menyimpan status (pengganti localStorage di environment ini)
+        let modalShown = false;
+        
+        // Fungsi untuk mengecek apakah modal sudah pernah ditampilkan
+        function hasModalBeenShown() {
+            // Di environment normal, gunakan localStorage
+            try {
+                return localStorage.getItem('welcomeModalShown') === 'true';
+            } catch (e) {
+                // Fallback untuk environment yang tidak mendukung localStorage
+                return modalShown;
+            }
+        }
+        
+        // Fungsi untuk menyimpan status modal
+        function setModalShown() {
+            try {
+                localStorage.setItem('welcomeModalShown', 'true');
+            } catch (e) {
+                // Fallback untuk environment yang tidak mendukung localStorage
+                modalShown = true;
+            }
+        }
+        
+        // Fungsi untuk menampilkan modal
+        function showModal() {
+            const modal = document.getElementById('welcomeModal');
+            modal.classList.remove('hidden');
+            
+            // Animasi fade in
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+            }, 10);
+        }
+        
+        // Fungsi untuk menutup modal
+        function closeModal() {
+            const modal = document.getElementById('welcomeModal');
+            
+            // Animasi fade out
+            modal.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('opacity-0');
+            }, 300);
+            
+            // Simpan status bahwa modal sudah pernah ditampilkan
+            setModalShown();
+        }
+        
+       
+        // Tampilkan modal saat halaman dimuat (jika belum pernah ditampilkan)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!hasModalBeenShown()) {
+                // Delay sedikit untuk efek yang lebih smooth
+                setTimeout(() => {
+                    showModal();
+                }, 500);
+            }
+        });
+        
+        // Tutup modal jika user mengklik area di luar modal
+        document.getElementById('welcomeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        // Tutup modal dengan tombol ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('welcomeModal');
+                if (!modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            }
+        });
+    </script>
+    <script>
+        class LearningApp {
+            constructor() {
+                this.init();
+                this.loadProgress();
+            }
+
+            async init() {
+                try {
+                    await this.loadWeeks();
+                    this.updateProgressOverview();
+                } catch (error) {
+                    console.error('Error initializing app:', error);
+                    this.showError('Gagal memuat data. Silakan refresh halaman.');
+                }
+            }
+
+            async loadWeeks() {
+                const loading = document.getElementById('loading');
+                const container = document.getElementById('weeks-container');
+                
+                try {
+                    const response = await fetch('/api/weeks');
+                    const weeks = await response.json();
+                    
+                    container.innerHTML = '';
+                    
+                    weeks.forEach((week, index) => {
+                        setTimeout(() => {
+                            const card = this.createWeekCard(week);
+                            container.appendChild(card);
+                        }, index * 100); // Staggered animation
+                    });
+                    
+                    loading.classList.add('hidden');
+                } catch (error) {
+                    loading.innerHTML = `
+                        <div class="text-red-600">
+                            <p class="font-semibold">❌ Gagal memuat data</p>
+                            <button onclick="location.reload()" class="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                Coba Lagi
+                            </button>
+                        </div>
+                    `;
+                    throw error;
+                }
+            }
+
+            createWeekCard(week) {
+                const progress = this.getWeekProgress(week.week);
+                const isCompleted = progress && progress.score > 0;
+                
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-lg overflow-hidden card-hover bounce-in';
+                
+                card.innerHTML = `
+                    <div class="card-gradient p-1">
+                        <div class="bg-white rounded-lg p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">${week.title}</h3>
+                                    <p class="text-gray-600 mt-1">${week.description}</p>
+                                </div>
+                                ${isCompleted ? '<span class="text-2xl">✅</span>' : '<span class="text-2xl">📚</span>'}
+                            </div>
+                            
+                            <div class="space-y-3 mb-6">
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600">❓ Total Soal:</span>
+                                    <span class="font-semibold">${week.totalQuestions} soal</span>
+                                </div>
+                            </div>
+
+                            ${progress ? `
+                                <div class="mb-4 p-3 bg-gray-50 rounded-lg">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-green-600">✅ ${progress.correctAnswers} benar</span>
+                                        <span class="text-red-600">❌ ${progress.wrongAnswers} salah</span>
+                                    </div>
+                                    <div class="mt-2">
+                                        <div class="bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: ${progress.score}%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-600">Skor: ${progress.score}%</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <button 
+                                onclick="app.startQuiz(${week.week})"
+                                class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                            >
+                                ${isCompleted ? '🔄 Ulangi Quiz' : '🚀 Mulai Quiz'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return card;
+            }
+
+            startQuiz(week) {
+                // Simpan data quiz yang akan dimulai
+                sessionStorage.setItem('currentWeek', week);
+                window.location.href = '/quiz';
+            }
+
+            loadProgress() {
+                const stored = localStorage.getItem('learningProgress');
+                this.progress = stored ? JSON.parse(stored) : {};
+            }
+
+            getWeekProgress(week) {
+                return this.progress[`week_${week}`];
+            }
+
+            updateProgressOverview() {
+                const overview = document.getElementById('progress-overview');
+                if (!overview) return;
+
+                const completedWeeks = Object.keys(this.progress).length;
+                const totalCorrect = Object.values(this.progress)
+                    .reduce((sum, week) => sum + (week.correctAnswers || 0), 0);
+                const avgScore = completedWeeks > 0 
+                    ? Math.round(Object.values(this.progress)
+                        .reduce((sum, week) => sum + (week.score || 0), 0) / completedWeeks)
+                    : 0;
+
+                document.getElementById('completed-weeks').textContent = completedWeeks;
+                document.getElementById('total-correct').textContent = totalCorrect;
+                document.getElementById('avg-score').textContent = `${avgScore}%`;
+
+               
+            }
+
+            showError(message) {
+                const container = document.getElementById('weeks-container');
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8">
+                        <div class="text-red-600 text-lg font-semibold">${message}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize app when DOM is loaded
+        let app;
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new LearningApp();
+        });
+    </script>
+</body>
+</html>

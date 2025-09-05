@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Hiragana & Katakana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .correct-answer {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+            color: white !important;
+        }
+
+        .wrong-answer {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+            color: white !important;
+        }
+
+        .option-button {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            background-color: #f9fafb;
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <button onclick="confirmExit()" class="text-white hover:text-blue-200 text-2xl transition-colors">
+                        ←
+                    </button>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold">Quiz Minggu <span id="current-week">-</span></h1>
+                        <p class="hidden text-blue-100 text-sm" id="quiz-type">Loading...</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-lg font-bold" id="question-counter">0/0</div>
+                    <div class="text-blue-100 text-sm">Soal</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="bg-blue-700 rounded-full h-2">
+                    <div class="bg-white h-2 rounded-full progress-bar" style="width: 0%" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <p class="mt-4 text-gray-600 text-lg">Menyiapkan soal quiz...</p>
+        </div>
+
+        <!-- Quiz Interface -->
+        <div id="quiz-interface" class="hidden max-w-2xl mx-auto">
+            <!-- Question Type Badge -->
+            <div class="mb-6 text-center">
+                <span class="inline-block px-4 py-2 bg-blue-100 text-blue-800 rounded-full font-semibold"
+                    id="question-type-badge">
+                    Loading...
+                </span>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-6 fade-in" id="question-card">
+                <div class="text-center">
+                    <div class="text-6xl mb-6 font-bold" id="question-text">?</div>
+                    <p class="text-gray-600 mb-8 text-lg" id="question-instruction">Pilih jawaban yang tepat</p>
+                </div>
+
+                <!-- Options Grid -->
+                <div class="grid grid-cols-1 gap-4" id="options-container">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Next Button -->
+            <div class="text-center">
+                <button id="next-button" onclick="nextQuestion()"
+                    class="px-8 py-3 bg-gray-300 text-gray-500 rounded-xl font-semibold cursor-not-allowed transition-all duration-300"
+                    disabled>
+                    Pilih Jawaban Terlebih Dahulu
+                </button>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="hidden max-w-2xl mx-auto text-center">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-6xl mb-4" id="results-emoji">🎉</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Selesai!</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="p-4 bg-green-50 rounded-xl">
+                        <div class="text-2xl font-bold text-green-600" id="correct-count">0</div>
+                        <div class="text-gray-600">Benar</div>
+                    </div>
+                    <div class="p-4 bg-red-50 rounded-xl">
+                        <div class="text-2xl font-bold text-red-600" id="wrong-count">0</div>
+                        <div class="text-gray-600">Salah</div>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-xl">
+                        <div class="text-2xl font-bold text-blue-600" id="final-score">0%</div>
+                        <div class="text-gray-600">Skor</div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <button onclick="retakeQuiz()"
+                        class="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl font-semibold hover:from-orange-600 hover:to-red-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        🔄 Ulangi Quiz
+                    </button>
+
+                    <button onclick="goHome()"
+                        class="w-full md:w-auto px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-lg ml-0 md:ml-4">
+                        🏠 Kembali ke Beranda
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        
+        <!-- Error State -->
+        <div id="error-state" class="hidden max-w-2xl mx-auto text-center">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-6xl mb-4">❌</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4" id="error-message">Terjadi Kesalahan</h2>
+                <button onclick="goHome()"
+                    class="px-8 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+                    🏠 Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class QuizApp {
+            constructor() {
+                this.currentWeek = null;
+                this.questions = [];
+                this.currentQuestionIndex = 0;
+                this.answers = [];
+                this.selectedAnswer = null;
+                this.isAnswered = false;
+                this.initializeAudio();
+                this.init();
+            }
+            initializeAudio() {
+                try {
+                    // Cek apakah browser mendukung Web Audio API
+                    this.audioContext = new(window.AudioContext || window.webkitAudioContext)();
+                    this.audioEnabled = true;
+                    console.log('Audio sistem berhasil diinisialisasi');
+                } catch (error) {
+                    console.warn('Browser tidak mendukung Web Audio API:', error);
+                    this.audioEnabled = false;
+                }
+            }
+            async init() {
+                try {
+                    this.currentWeek = sessionStorage.getItem('currentWeek');
+
+                    if (!this.currentWeek) {
+                        this.showError('Tidak ada data quiz. Silakan pilih minggu dari beranda.');
+                        return;
+                    }
+
+                    document.getElementById('current-week').textContent = this.currentWeek;
+                    await this.loadQuiz();
+                } catch (error) {
+                    console.error('Error initializing quiz:', error);
+                    this.showError('Gagal memuat quiz. Silakan coba lagi.');
+                }
+            }
+
+            async loadQuiz() {
+                try {
+                    const response = await fetch(`/api/combined-quiz/${this.currentWeek}`);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (!data.questions || data.questions.length === 0) {
+                        this.showError('Tidak ada soal tersedia untuk minggu ini. Data mungkin belum ditambahkan.');
+                        return;
+                    }
+
+                    this.questions = data.questions;
+                    document.getElementById('quiz-type').textContent =
+                        `${data.hiraganaCount || 0} Hiragana`;
+
+                    this.showQuiz();
+                    this.displayQuestion();
+                } catch (error) {
+                    console.error('Error loading quiz:', error);
+                    this.showError('Gagal memuat soal quiz. Periksa koneksi internet Anda.');
+                }
+            }
+
+            showQuiz() {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('quiz-interface').classList.remove('hidden');
+                this.updateProgress();
+            }
+
+            displayQuestion() {
+                if (this.currentQuestionIndex >= this.questions.length) {
+                    this.finishQuiz();
+                    return;
+                }
+
+                const question = this.questions[this.currentQuestionIndex];
+                this.isAnswered = false;
+
+                // Update question counter
+                document.getElementById('question-counter').textContent =
+                    `${this.currentQuestionIndex + 1}/${this.questions.length}`;
+
+                // Update question type badge
+                document.getElementById('question-type-badge').textContent =
+                    this.getQuestionTypeText(question.type);
+
+                // Update question text
+                document.getElementById('question-text').textContent = question.question;
+
+                // Update instruction dengan informasi auto-advance
+                const isLastQuestion = this.currentQuestionIndex === this.questions.length - 1;
+                document.getElementById('question-instruction').textContent =
+                    isLastQuestion ? 'Pilih jawaban yang tepat - Soal terakhir!' : 'Pilih jawaban yang tepat';
+
+                // Create options
+                this.createOptions(question.options, question.correctAnswer);
+
+                // Hide next button untuk semua soal
+                document.getElementById('next-button').style.display = 'none';
+
+                // Update progress
+                this.updateProgress();
+
+                // Reset selected answer
+                this.selectedAnswer = null;
+
+                // Add fade-in animation to question card
+                const questionCard = document.getElementById('question-card');
+                questionCard.classList.remove('fade-in');
+                setTimeout(() => questionCard.classList.add('fade-in'), 50);
+            }
+
+            getQuestionTypeText(type) {
+                const types = {
+                    "vocab_meaning": this.currentPhase === 'hiragana' ? "🈳 Hiragana → Arti" : this
+                        .currentPhase === 'katakana' ? "🈴 Katakana → Arti" : "🎯 Karakter → Arti",
+                    "meaning_vocab": this.currentPhase === 'hiragana' ? "🈳 Arti → Hiragana" : this
+                        .currentPhase === 'katakana' ? "🈴 Arti → Katakana" : "🔄 Arti → Karakter",
+                    "vocab_reading": this.currentPhase === 'hiragana' ? "🈳 Hiragana → Romaji" : this
+                        .currentPhase === 'katakana' ? "🈴 Katakana → Romaji" : "📖 Karakter → Romaji",
+                    "reading_meaning": "🎌 Romaji → Arti"
+                };
+                return types[type] || "Quiz";
+            }
+
+            createOptions(options, correctAnswer) {
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+
+                if (!options || options.length === 0) {
+                    container.innerHTML = '<p class="text-red-600">Error: Tidak ada pilihan jawaban</p>';
+                    return;
+                }
+
+                options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className =
+                        'option-button w-full p-4 text-left bg-gray-50 hover:bg-gray-100 rounded-xl border-2 border-transparent transition-all duration-200 font-semibold text-lg';
+                    button.textContent = option;
+                    button.onclick = () => this.selectAnswer(button, option, correctAnswer);
+                    button.setAttribute('data-option', option);
+                    container.appendChild(button);
+                });
+            }
+
+            // Ubah method selectAnswer untuk auto-advance
+            selectAnswer(buttonElement, selectedOption, correctAnswer) {
+                if (this.isAnswered) return;
+
+                this.isAnswered = true;
+                const isCorrect = selectedOption === correctAnswer;
+
+                this.selectedAnswer = {
+                    selected: selectedOption,
+                    correct: correctAnswer,
+                    isCorrect: isCorrect
+                };
+                if (isCorrect) {
+                    this.playCorrectSound();
+                } else {
+                    this.playWrongSound();
+                }
+                // Disable all buttons
+                document.querySelectorAll('.option-button').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('pointer-events-none');
+                });
+
+                // Show correct and wrong answers with animation
+                setTimeout(() => {
+                    document.querySelectorAll('.option-button').forEach(btn => {
+                        const btnOption = btn.getAttribute('data-option');
+                        if (btnOption === correctAnswer) {
+                            btn.classList.add('correct-answer');
+                        } else if (btn === buttonElement && !isCorrect) {
+                            btn.classList.add('wrong-answer', 'shake');
+                        }
+                    });
+                }, 100);
+
+                // Store answer
+                this.answers.push({
+                    questionIndex: this.currentQuestionIndex,
+                    question: this.questions[this.currentQuestionIndex].question,
+                    type: this.questions[this.currentQuestionIndex].type,
+                    selected: selectedOption,
+                    correct: correctAnswer,
+                    isCorrect: isCorrect,
+                    timestamp: new Date().toISOString()
+                });
+
+                // Auto-advance ke soal berikutnya setelah delay
+                setTimeout(() => {
+                    this.autoAdvanceToNext();
+                }, 1500); // 1.5 detik delay untuk melihat jawaban benar/salah
+            }
+            playCorrectSound() {
+                if (!this.audioEnabled) return;
+
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+
+                    // Nada sukses: C - E - G (chord mayor)
+                    oscillator.frequency.setValueAtTime(523.25, this.audioContext.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, this.audioContext.currentTime + 0.1); // E5
+                    oscillator.frequency.setValueAtTime(783.99, this.audioContext.currentTime + 0.2); // G5
+
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.4);
+
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + 0.4);
+
+                } catch (error) {
+                    console.warn('Gagal memainkan sound benar:', error);
+                }
+            }
+
+            // Fungsi untuk memainkan sound jawaban salah
+            playWrongSound() {
+                if (!this.audioEnabled) return;
+
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+
+                    // Nada error: frekuensi rendah dengan buzzer effect
+                    oscillator.frequency.setValueAtTime(200, this.audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(150, this.audioContext.currentTime + 0.15);
+
+                    oscillator.type = 'sawtooth'; // Suara lebih kasar untuk error
+                    gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.3);
+
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + 0.3);
+
+                } catch (error) {
+                    console.warn('Gagal memainkan sound salah:', error);
+                }
+            }
+
+            // Method baru untuk auto-advance
+            autoAdvanceToNext() {
+                // Re-enable option buttons untuk soal berikutnya
+                document.querySelectorAll('.option-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('pointer-events-none', 'correct-answer', 'wrong-answer', 'shake');
+                });
+
+                this.currentQuestionIndex++;
+
+                // Cek apakah ini soal terakhir
+                if (this.currentQuestionIndex >= this.questions.length) {
+                    this.finishQuiz();
+                } else {
+                    this.displayQuestion();
+                }
+            }
+
+            resetNextButton() {
+                const button = document.getElementById('next-button');
+                button.disabled = true;
+                button.className =
+                    'px-8 py-3 bg-gray-300 text-gray-500 rounded-xl font-semibold cursor-not-allowed transition-all duration-300';
+                button.textContent = 'Pilih Jawaban Terlebih Dahulu';
+            }
+
+            enableNextButton() {
+                const button = document.getElementById('next-button');
+                button.disabled = false;
+                button.className =
+                    'px-8 py-3 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-xl font-semibold hover:from-green-600 hover:to-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg';
+
+                if (this.currentQuestionIndex === this.questions.length - 1) {
+                    button.textContent = '🏁 Selesaikan Quiz';
+                } else {
+                    button.textContent = '➡️ Soal Berikutnya';
+                }
+            }
+
+            updateProgress() {
+                const progress = (this.currentQuestionIndex / this.questions.length) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+            }
+
+            async finishQuiz() {
+                try {
+                    document.getElementById('quiz-interface').innerHTML = `
+                        <div class="text-center py-20">
+                            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <p class="mt-4 text-gray-600">Memproses hasil quiz...</p>
+                        </div>
+                    `;
+
+                    const response = await fetch('/api/quiz/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            answers: this.answers,
+                            week: parseInt(this.currentWeek),
+                            type: 'combined'
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+
+                    // Save to localStorage
+                    this.saveProgress(result);
+
+                    // Show results
+                    this.showResults(result);
+
+                } catch (error) {
+                    console.error('Error submitting quiz:', error);
+                    this.showError('Gagal menyimpan hasil quiz. Data mungkin tidak tersimpan.');
+                }
+            }
+
+            saveProgress(result) {
+                try {
+                    const stored = localStorage.getItem('learningProgress');
+                    const progress = stored ? JSON.parse(stored) : {};
+
+                    progress[`week_${this.currentWeek}`] = {
+                        week: result.week,
+                        type: result.type,
+                        correctAnswers: result.correctAnswers,
+                        wrongAnswers: result.wrongAnswers,
+                        score: result.score,
+                        timestamp: result.timestamp,
+                        totalQuestions: result.totalQuestions,
+                        answers: this.answers
+                    };
+
+                    localStorage.setItem('learningProgress', JSON.stringify(progress));
+                } catch (error) {
+                    console.error('Error saving progress:', error);
+                }
+            }
+
+            showResults(result) {
+                // Update progress bar to 100%
+                document.getElementById('progress-bar').style.width = '100%';
+
+                document.getElementById('quiz-interface').classList.add('hidden');
+                document.getElementById('results').classList.remove('hidden');
+
+                // Animate result numbers
+                this.animateNumber('correct-count', result.correctAnswers);
+                this.animateNumber('wrong-count', result.wrongAnswers);
+                this.animateNumber('final-score', result.score, '%');
+
+                // Set appropriate emoji based on score
+                const emojis = {
+                    90: '🎉',
+                    80: '😊',
+                    70: '🙂',
+                    60: '😐',
+                    50: '😕'
+                };
+                const emoji = Object.keys(emojis).reverse().find(key => result.score >= key) ?
+                    emojis[Object.keys(emojis).reverse().find(key => result.score >= key)] :
+                    '😔';
+                document.getElementById('results-emoji').textContent = emoji;
+            }
+
+            animateNumber(elementId, targetValue, suffix = '') {
+                const element = document.getElementById(elementId);
+                let current = 0;
+                const increment = Math.max(1, targetValue / 30);
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= targetValue) {
+                        current = targetValue;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.round(current) + suffix;
+                }, 50);
+            }
+
+            showError(message) {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('quiz-interface').classList.add('hidden');
+                document.getElementById('error-state').classList.remove('hidden');
+                document.getElementById('error-message').textContent = message;
+            }
+        }
+
+        // Global functions
+        function nextQuestion() {
+            if (quiz && quiz.selectedAnswer) {
+                // Re-enable option buttons for next question
+                document.querySelectorAll('.option-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('pointer-events-none', 'correct-answer', 'wrong-answer', 'shake');
+                });
+
+                quiz.currentQuestionIndex++;
+                quiz.displayQuestion();
+            }
+        }
+
+        function retakeQuiz() {
+            if (confirm('Apakah Anda yakin ingin mengulang quiz ini?')) {
+                window.location.reload();
+            }
+        }
+
+        function goHome() {
+            sessionStorage.removeItem('currentWeek');
+            window.location.href = '/';
+        }
+
+        function confirmExit() {
+            if (confirm('Apakah Anda yakin ingin keluar? Progress quiz akan hilang.')) {
+                goHome();
+            }
+        }
+
+        // Initialize quiz when DOM is loaded
+        let quiz;
+        document.addEventListener('DOMContentLoaded', () => {
+            quiz = new QuizApp();
+        });
+
+        // Handle keyboard events
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('next-button').disabled) {
+                nextQuestion();
+            } else if (e.key >= '1' && e.key <= '4') {
+                const options = document.querySelectorAll('.option-button');
+                const index = parseInt(e.key) - 1;
+                if (options[index] && !quiz.isAnswered) {
+                    options[index].click();
+                }
+            }
+        });
+
+        // Prevent back button during quiz
+        window.history.pushState(null, "", window.location.href);
+        window.onpopstate = function () {
+            window.history.pushState(null, "", window.location.href);
+        };
+
+        // Handle page visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('Quiz paused - user left tab');
+            } else {
+                console.log('Quiz resumed - user returned to tab');
+            }
+        });
+
+        // Auto-save progress periodically
+        setInterval(() => {
+            if (quiz && quiz.answers.length > 0) {
+                const tempProgress = {
+                    week: quiz.currentWeek,
+                    currentQuestion: quiz.currentQuestionIndex,
+                    answers: quiz.answers,
+                    timestamp: new Date().toISOString()
+                };
+                sessionStorage.setItem('tempQuizProgress', JSON.stringify(tempProgress));
+            }
+        }, 30000); // Save every 30 seconds
+    </script>
+</body>
+
+</html>
